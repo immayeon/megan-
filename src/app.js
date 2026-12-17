@@ -562,12 +562,13 @@ function registerLineupSystem(discordClient) {
       return;
     }
 
-        if (message.content === '!startlineup' || message.content === '!startlineup6') {
+            if (message.content === '!startlineup' || message.content === '!startlineup6') {
       data.hostId = message.author.id;
       data.locked = true;
       data.lineup = (message.content === '!startlineup6')
         ? { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null, manon: null }
         : { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null };
+
 
       const embed = new LineupEmbed()
         .setTitle('CLAIM YOUR ROLE BELOW')
