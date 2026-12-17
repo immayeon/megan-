@@ -541,6 +541,7 @@ function registerLineupSystem(discordClient) {
     if (!isHost) {
       return message.reply('Only hosts can use this command!');
     }
+    await message.delete().catch(() => {});
 
     const data = getHostingData(message.channel.id);
 
@@ -645,6 +646,9 @@ function registerLineupSystem(discordClient) {
     if (!interaction.customId.startsWith('claim_')) return;
     const memberName = interaction.customId.replace('claim_', '');
     if (!(memberName in data.lineup)) return;
+    if (Object.values(data.lineup).includes(interaction.user.id)) {
+      return interaction.reply({ content: 'you already claimed a member!', ephemeral: true });
+    }
 
     if (data.lineup[memberName] !== null) {
       return interaction.reply({ content: 'this member is already claimed!', ephemeral: true });
