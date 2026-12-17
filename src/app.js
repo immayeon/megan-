@@ -471,6 +471,11 @@ function buildLineupRows(data) {
     new LineupBtn().setCustomId('claim_sophia').setLabel(getLabel('Sophia', 'sophia')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('sophia')),
     new LineupBtn().setCustomId('claim_yoonchae').setLabel(getLabel('Yoonchae', 'yoonchae')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('yoonchae'))
   );
+  if ('manon' in data.lineup) {
+    row2.addComponents(
+      new LineupBtn().setCustomId('claim_manon').setLabel(getLabel('Manon', 'manon')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('manon'))
+    );
+  }
 
   return [row1, row2];
 }
