@@ -151,7 +151,7 @@ client.on('messageCreate', async (message) => {
     const embed = new LineupEmbed()
       .setTitle('CLAIM BACKUPS HERE')
       .setDescription('didn\'t get a role in the member claiming? try for a backup spot!')
-      .setImage('https://files.catbox.moe/aa8l01.jpeg
+      .setImage('https://files.catbox.moe/aa8l01.jpeg'
 ')
       .setFooter({ text: 'if you see "interaction failed," it means the bot has received its maximum amount of clicks for your preferred member and is processing it.' })
       .setColor('#2b2d31');
