@@ -517,6 +517,7 @@ async function setThreadLockState(channel, data, shouldLock) {
 
 async function sendFinalLineup(channel, data) {
   const formatUser = (id) => id ? `<@${id}>` : '*unclaimed*';
+  const manonLine = ('manon' in data.lineup) ? `\n<:manon:PASTE_MANON_ID> manon: ${formatUser(data.lineup.manon)}` : '';
 
   const finalMessage = 
 `<@${data.hostId}>
@@ -524,10 +525,12 @@ async function sendFinalLineup(channel, data) {
 <:daniela:1486650430766448781> daniela: ${formatUser(data.lineup.daniela)}
 <:lara:1486650462760341546> lara: ${formatUser(data.lineup.lara)}
 <:megan:1486650531131818097> megan: ${formatUser(data.lineup.megan)}
-<:SophiaDreamAnchor:1577857511690870934> sophia: ${formatUser(data.lineup.sophia)}
-<:yoonchae:1486650602368008313yoonchae:> ${formatUser(data.lineup.yoonchae)}`;
+<:sophia:1577857511698870934> sophia: ${formatUser(data.lineup.sophia)}
+<:yoonchae:1486650602368008313> yoonchae: ${formatUser(data.lineup.yoonchae)}${manonLine}`;
 
   await channel.send(finalMessage);
+}
+
 }
 
 function registerLineupSystem(discordClient) {
