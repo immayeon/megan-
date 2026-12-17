@@ -95,7 +95,7 @@ async function setThreadLockState(channel, data, shouldLock) {
 client.on('messageCreate', async (message) => {
   if (message.author.bot || !message.guild) return;
 
-  const lineupCommands = ['/startlineup', '/startbackup', '/postlineup', '/open', '/close'];
+  const lineupCommands = ['!startlineup', '!startbackup', '!postlineup', '!open', '!close'];
   if (!lineupCommands.includes(message.content)) return;
 
   // Restrict commands to Host role, Trial Host role, or Administrators
@@ -107,7 +107,7 @@ client.on('messageCreate', async (message) => {
   const data = getHostingData(message.channel.id);
 
   // --- OPEN CLAIMING & THREAD (!open) ---
-  if (message.content === '/open') {
+  if (message.content === '!open') {
     await setThreadLockState(message.channel, data, false);
     const reply = await message.channel.send('🔓 **Claiming is now OPEN!** Pick your roles below.');
     setTimeout(() => reply.delete().catch(() => {}), 4000); // Auto-deletes notice after 4s
@@ -115,7 +115,7 @@ client.on('messageCreate', async (message) => {
   }
 
   // --- CLOSE CLAIMING & THREAD (!close) ---
-  if (message.content === '/close') {
+  if (message.content === '!close') {
     await setThreadLockState(message.channel, data, true);
     const reply = await message.channel.send('🔒 **Claiming is now CLOSED.**');
     setTimeout(() => reply.delete().catch(() => {}), 4000); // Auto-deletes notice after 4s
@@ -123,7 +123,7 @@ client.on('messageCreate', async (message) => {
   }
 
   // --- START MEMBER CLAIMING CLOSED (!startlineup) ---
-  if (message.content === '/startlineup') {
+  if (message.content === '!startlineup') {
     data.hostId = message.author.id;
     data.locked = true; // Starts closed
     data.lineup = { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null };
@@ -143,7 +143,7 @@ client.on('messageCreate', async (message) => {
   }
 
   // --- START BACKUP CLAIMING CLOSED (!startbackup) ---
-  if (message.content === '/startbackup') {
+  if (message.content === '!startbackup') {
     if (!data.hostId) data.hostId = message.author.id;
     data.locked = true; // Starts closed
     data.backups = [];
@@ -164,7 +164,7 @@ client.on('messageCreate', async (message) => {
   }
 
   // --- FORCE POST EARLY (!postlineup) ---
-  if (message.content === '/postlineup') {
+  if (message.content === '!postlineup') {
     await sendFinalLineup(message.channel, data);
   }
 });
