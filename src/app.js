@@ -517,16 +517,16 @@ async function setThreadLockState(channel, data, shouldLock) {
 
 async function sendFinalLineup(channel, data) {
   const formatUser = (id) => id ? `<@${id}>` : '*unclaimed*';
-  const manonLine = ('manon' in data.lineup) ? `\n<:manon:PASTE_MANON_ID> manon: ${formatUser(data.lineup.manon)}` : '';
+  const manonLine = ('manon' in data.lineup) ? `\n<:manon_dream_charm:1582941950275747961> manon: ${formatUser(data.lineup.manon)}` : '';
 
   const finalMessage = 
 `<@${data.hostId}>
 **LINE UP**
-<:daniela:1486650430766448781> daniela: ${formatUser(data.lineup.daniela)}
-<:lara:1486650462760341546> lara: ${formatUser(data.lineup.lara)}
-<:megan:1486650531131818097> megan: ${formatUser(data.lineup.megan)}
-<:sophia:1577857511698870934> sophia: ${formatUser(data.lineup.sophia)}
-<:yoonchae:1486650602368008313> yoonchae: ${formatUser(data.lineup.yoonchae)}${manonLine}`;
+<:daniela_dream_charm:1582941987819233320> daniela: ${formatUser(data.lineup.daniela)}
+<:lara_dream_charm:1582942005821054976> lara: ${formatUser(data.lineup.lara)}
+<:megan_dream_charm:1582942017980465152> megan: ${formatUser(data.lineup.megan)}
+<:sophia_dream_charm:1582941969301373048> sophia: ${formatUser(data.lineup.sophia)}
+<:yoonchae_dream_charm:1582942033625219132> yoonchae: ${formatUser(data.lineup.yoonchae)}${manonLine}`;
 
   await channel.send(finalMessage);
 }
