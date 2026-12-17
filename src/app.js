@@ -662,12 +662,5 @@ function registerLineupSystem(discordClient) {
   });
 }
 
-// Automatically attach to TitanBot's Discord client once it initializes
-const waitForClient = setInterval(() => {
-  if (bot?.client && typeof bot.client.on === 'function') {
-    clearInterval(waitForClient);
-    registerLineupSystem(bot.client);
-  }
-}, 500);
 
 export default TitanBot;
