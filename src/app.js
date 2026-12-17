@@ -573,7 +573,9 @@ function registerLineupSystem(discordClient) {
       const embed = new LineupEmbed()
         .setTitle('CLAIM YOUR ROLE BELOW')
         .setDescription('click a button below to claim a member! each button can only be clicked once, so choose wisely')
-        .setImage('https://files.catbox.moe/bebwz0.jpeg')
+             .setImage(message.content === '!startlineup6'
+        ? 'PASTE_6_MEMBER_IMAGE_URL_HERE'
+        : 'https://files.catbox.moe/bebwz0.jpeg')
         .setFooter({ text: 'if you see "interaction failed," it means the bot has received its maximum amount of clicks for your preferred member and is processing it.' })
         .setColor('#2b2d31');
 
