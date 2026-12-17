@@ -427,5 +427,247 @@ try {
   logger.error('Fatal error during bot startup:', error);
   process.exit(1);
 }
+// === CUSTOM MULTI-HOST LINEUP & BACKUP SYSTEM ===
+const { 
+  EmbedBuilder: LineupEmbed, 
+  ActionRowBuilder: LineupRow, 
+  ButtonBuilder: LineupBtn, 
+  ButtonStyle: LineupStyle 
+} = await import('discord.js');
+
+// 1. Paste your Host Role ID and Trial Host Role ID inside the quotes below
+const HOST_ROLE_IDS = [
+  'YOUR_HOST_ROLE_ID',
+  'YOUR_TRIAL_HOST_ROLE_ID'
+];
+
+const activeHostings = new Map();
+
+function getHostingData(channelId) {
+  if (!activeHostings.has(channelId)) {
+    activeHostings.set(channelId, {
+      hostId: null,
+      locked: true,
+      lineupMessageId: null,
+      backupMessageId: null,
+      lineup: { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null },
+      backups: []
+    });
+  }
+  return activeHostings.get(channelId);
+}
+
+function buildLineupRows(data) {
+  const isDisabled = (member) => data.locked || data.lineup[member] !== null;
+  const getLabel = (name, key) => data.lineup[key] !== null ? `${name} ✓` : name;
+
+  const row1 = new LineupRow().addComponents(
+    new LineupBtn().setCustomId('claim_daniela').setLabel(getLabel('Daniela', 'daniela')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('daniela')),
+    new LineupBtn().setCustomId('claim_lara').setLabel(getLabel('Lara', 'lara')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('lara')),
+    new LineupBtn().setCustomId('claim_megan').setLabel(getLabel('Megan', 'megan')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('megan'))
+  );
+
+  const row2 = new LineupRow().addComponents(
+    new LineupBtn().setCustomId('claim_sophia').setLabel(getLabel('Sophia', 'sophia')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('sophia')),
+    new LineupBtn().setCustomId('claim_yoonchae').setLabel(getLabel('Yoonchae', 'yoonchae')).setStyle(LineupStyle.Secondary).setDisabled(isDisabled('yoonchae'))
+  );
+
+  return [row1, row2];
+}
+
+function buildBackupRow(data) {
+  const isFull = data.backups.length >= 5;
+  const label = isFull ? 'BACKUP FULL (5/5)' : `BACKUP (${data.backups.length}/5)`;
+
+  return [
+    new LineupRow().addComponents(
+      new LineupBtn()
+        .setCustomId('claim_backup_btn')
+        .setLabel(label)
+        .setStyle(LineupStyle.Secondary)
+        .setDisabled(data.locked || isFull)
+    )
+  ];
+}
+
+async function setThreadLockState(channel, data, shouldLock) {
+  data.locked = shouldLock;
+
+  if (channel.isThread()) {
+    try {
+      await channel.setLocked(shouldLock);
+    } catch (err) {
+      console.error('Could not lock/unlock thread:', err);
+    }
+  }
+
+  if (data.lineupMessageId) {
+    try {
+      const lineupMsg = await channel.messages.fetch(data.lineupMessageId);
+      await lineupMsg.edit({ components: buildLineupRows(data) });
+    } catch (err) {}
+  }
+  if (data.backupMessageId) {
+    try {
+      const backupMsg = await channel.messages.fetch(data.backupMessageId);
+      await backupMsg.edit({ components: buildBackupRow(data) });
+    } catch (err) {}
+  }
+}
+
+async function sendFinalLineup(channel, data) {
+  const formatUser = (id) => id ? `<@${id}>` : '*unclaimed*';
+
+  const finalMessage = 
+`<@${data.hostId}>
+**LINE UP**
+🩰 daniela: ${formatUser(data.lineup.daniela)}
+🗝️ lara: ${formatUser(data.lineup.lara)}
+🦢 megan: ${formatUser(data.lineup.megan)}
+⚓ sophia: ${formatUser(data.lineup.sophia)}
+🪁 yoonchae: ${formatUser(data.lineup.yoonchae)}`;
+
+  await channel.send(finalMessage);
+}
+
+function registerLineupSystem(discordClient) {
+  discordClient.on('messageCreate', async (message) => {
+    if (message.author.bot || !message.guild) return;
+
+    const lineupCommands = ['!startlineup', '!startbackup', '!postlineup', '!open', '!close'];
+    if (!lineupCommands.includes(message.content)) return;
+
+    const isHost = HOST_ROLE_IDS.some(id => message.member.roles.cache.has(id)) || message.member.permissions.has('Administrator');
+    if (!isHost) {
+      return message.reply('Only hosts can use this command!');
+    }
+
+    const data = getHostingData(message.channel.id);
+
+    if (message.content === '!open') {
+      await setThreadLockState(message.channel, data, false);
+      const reply = await message.channel.send('🔓 **Claiming is now OPEN!** Pick your roles below.');
+      setTimeout(() => reply.delete().catch(() => {}), 4000);
+      return;
+    }
+
+    if (message.content === '!close') {
+      await setThreadLockState(message.channel, data, true);
+      const reply = await message.channel.send('🔒 **Claiming is now CLOSED.**');
+      setTimeout(() => reply.delete().catch(() => {}), 4000);
+      return;
+    }
+
+    if (message.content === '!startlineup') {
+      data.hostId = message.author.id;
+      data.locked = true;
+      data.lineup = { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null };
+
+      const embed = new LineupEmbed()
+        .setTitle('CLAIM YOUR ROLE BELOW')
+        .setDescription('click a button below to claim a member! each button can only be clicked once, so choose wisely')
+        .setImage('YOUR_LINEUP_IMAGE_URL')
+        .setFooter({ text: 'if you see "interaction failed," it means the bot has received its maximum amount of clicks for your preferred member and is processing it.' })
+        .setColor('#2b2d31');
+
+      const sentMsg = await message.channel.send({ embeds: [embed], components: buildLineupRows(data) });
+      data.lineupMessageId = sentMsg.id;
+
+      await setThreadLockState(message.channel, data, true);
+    }
+
+    if (message.content === '!startbackup') {
+      if (!data.hostId) data.hostId = message.author.id;
+      data.locked = true;
+      data.backups = [];
+
+      const embed = new LineupEmbed()
+        .setTitle('CLAIM BACKUPS HERE')
+        .setDescription('didn\'t get a role in the member claiming? try for a backup spot!')
+        .setImage('YOUR_BACKUP_IMAGE_URL')
+        .setFooter({ text: 'if you see "interaction failed," it means the bot has received its maximum amount of clicks for your preferred member and is processing it.' })
+        .setColor('#2b2d31');
+
+      const sentMsg = await message.channel.send({ embeds: [embed], components: buildBackupRow(data) });
+      data.backupMessageId = sentMsg.id;
+
+      await setThreadLockState(message.channel, data, true);
+    }
+
+    if (message.content === '!postlineup') {
+      await sendFinalLineup(message.channel, data);
+    }
+  });
+
+  discordClient.on('messageReactionAdd', async (reaction, user) => {
+    if (user.bot) return;
+    const channel = reaction.message.channel;
+    if (!activeHostings.has(channel.id)) return;
+
+    const data = activeHostings.get(channel.id);
+    if (data.locked) {
+      try {
+        await reaction.users.remove(user.id);
+      } catch (err) {}
+    }
+  });
+
+  discordClient.on('interactionCreate', async (interaction) => {
+    if (!interaction.isButton()) return;
+    const data = getHostingData(interaction.channel.id);
+
+    if (interaction.customId === 'claim_backup_btn' || interaction.customId.startsWith('claim_')) {
+      if (data.locked) {
+        return interaction.reply({ content: 'claiming is currently closed!', ephemeral: true });
+      }
+    }
+
+    if (interaction.customId === 'claim_backup_btn') {
+      if (data.backups.length >= 5) {
+        return interaction.reply({ content: 'backups are full!', ephemeral: true });
+      }
+      if (data.backups.includes(interaction.user.id)) {
+        return interaction.reply({ content: 'you already claimed a backup spot!', ephemeral: true });
+      }
+
+      await interaction.reply({ content: 'your claim is processing', ephemeral: true });
+      data.backups.push(interaction.user.id);
+
+      await interaction.message.edit({ components: buildBackupRow(data) });
+
+      if (data.backups.length >= 5) {
+        const backupMentions = data.backups.map(id => `<@${id}>`).join('\n');
+        await interaction.channel.send(`<@${data.hostId}>\n**BACKUP**\n${backupMentions}`);
+      }
+      return;
+    }
+
+    if (!interaction.customId.startsWith('claim_')) return;
+    const memberName = interaction.customId.replace('claim_', '');
+    if (!(memberName in data.lineup)) return;
+
+    if (data.lineup[memberName] !== null) {
+      return interaction.reply({ content: 'this member is already claimed!', ephemeral: true });
+    }
+
+    data.lineup[memberName] = interaction.user.id;
+    await interaction.reply({ content: 'your claim is processing', ephemeral: true });
+
+    await interaction.message.edit({ components: buildLineupRows(data) });
+
+    const allClaimed = Object.values(data.lineup).every(val => val !== null);
+    if (allClaimed) {
+      await sendFinalLineup(interaction.channel, data);
+    }
+  });
+}
+
+// Automatically attach to TitanBot's Discord client once it initializes
+const waitForClient = setInterval(() => {
+  if (bot?.client && typeof bot.client.on === 'function') {
+    clearInterval(waitForClient);
+    registerLineupSystem(bot.client);
+  }
+}, 500);
 
 export default TitanBot;
