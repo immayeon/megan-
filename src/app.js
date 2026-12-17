@@ -534,7 +534,8 @@ function registerLineupSystem(discordClient) {
   discordClient.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
 
-    const lineupCommands = ['!startlineup', '!startbackup', '!postlineup', '!open', '!close'];
+     const lineupCommands = ['!startlineup', '!startlineup6', '!startbackup', '!postlineup', '!open', '!close'];
+
     if (!lineupCommands.includes(message.content)) return;
 
     const isHost = HOST_ROLE_IDS.some(id => message.member.roles.cache.has(id)) || message.member.permissions.has('Administrator');
@@ -559,10 +560,12 @@ function registerLineupSystem(discordClient) {
       return;
     }
 
-    if (message.content === '!startlineup') {
+        if (message.content === '!startlineup' || message.content === '!startlineup6') {
       data.hostId = message.author.id;
       data.locked = true;
-      data.lineup = { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null };
+      data.lineup = (message.content === '!startlineup6')
+        ? { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null, manon: null }
+        : { daniela: null, lara: null, megan: null, sophia: null, yoonchae: null };
 
       const embed = new LineupEmbed()
         .setTitle('CLAIM YOUR ROLE BELOW')
