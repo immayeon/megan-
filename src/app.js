@@ -531,7 +531,6 @@ async function sendFinalLineup(channel, data) {
   await channel.send(finalMessage);
 }
 
-}
 
 function registerLineupSystem(discordClient) {
   discordClient.on('messageCreate', async (message) => {
