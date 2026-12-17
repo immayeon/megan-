@@ -1,4 +1,4 @@
-import './src/app.js'; // === CUSTOM MULTI-HOST LINEUP & BACKUP SYSTEM ===
+import './src/app.js'; 
 const { 
   EmbedBuilder: LineupEmbed, 
   ActionRowBuilder: LineupRow, 
