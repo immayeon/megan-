@@ -437,8 +437,8 @@ const {
 
 // 1. Paste your Host Role ID and Trial Host Role ID inside the quotes below
 const HOST_ROLE_IDS = [
-  'YOUR_HOST_ROLE_ID',
-  'YOUR_TRIAL_HOST_ROLE_ID'
+  '<@&1582888858671128698>',
+  '<@&1582901774489227458>'
 ];
 
 const activeHostings = new Map();
@@ -521,11 +521,11 @@ async function sendFinalLineup(channel, data) {
   const finalMessage = 
 `<@${data.hostId}>
 **LINE UP**
-🩰 daniela: ${formatUser(data.lineup.daniela)}
-🗝️ lara: ${formatUser(data.lineup.lara)}
-🦢 megan: ${formatUser(data.lineup.megan)}
-⚓ sophia: ${formatUser(data.lineup.sophia)}
-🪁 yoonchae: ${formatUser(data.lineup.yoonchae)}`;
+<:daniela:1486650430766448781>daniela: ${formatUser(data.lineup.daniela)}
+<:lara:1486650462760341546>lara: ${formatUser(data.lineup.lara)}
+<:megan:1486650531131818097>megan: ${formatUser(data.lineup.megan)}
+<:SophiaDreamAnchor:1577857511690870934>sophia: ${formatUser(data.lineup.sophia)}
+<:yoonchae:1486650602368008313>yoonchae: ${formatUser(data.lineup.yoonchae)}`;
 
   await channel.send(finalMessage);
 }
@@ -566,7 +566,7 @@ function registerLineupSystem(discordClient) {
       const embed = new LineupEmbed()
         .setTitle('CLAIM YOUR ROLE BELOW')
         .setDescription('click a button below to claim a member! each button can only be clicked once, so choose wisely')
-        .setImage('YOUR_LINEUP_IMAGE_URL')
+        .setImage('https://files.catbox.moe/bebwz0.jpeg')
         .setFooter({ text: 'if you see "interaction failed," it means the bot has received its maximum amount of clicks for your preferred member and is processing it.' })
         .setColor('#2b2d31');
 
@@ -584,7 +584,7 @@ function registerLineupSystem(discordClient) {
       const embed = new LineupEmbed()
         .setTitle('CLAIM BACKUPS HERE')
         .setDescription('didn\'t get a role in the member claiming? try for a backup spot!')
-        .setImage('YOUR_BACKUP_IMAGE_URL')
+        .setImage('https://files.catbox.moe/aa8l01.jpeeg')
         .setFooter({ text: 'if you see "interaction failed," it means the bot has received its maximum amount of clicks for your preferred member and is processing it.' })
         .setColor('#2b2d31');
 
