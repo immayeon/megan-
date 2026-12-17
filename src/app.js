@@ -662,5 +662,15 @@ function registerLineupSystem(discordClient) {
   });
 }
 
+// Automatically attach to TitanBot's Discord client on login
+const { Client: DiscordBaseClient } = await import('discord.js');
+const originalLogin = DiscordBaseClient.prototype.login;
+DiscordBaseClient.prototype.login = function (...args) {
+  if (!this._lineupSystemRegistered) {
+    this._lineupSystemRegistered = true;
+    registerLineupSystem(this);
+  }
+  return originalLogin.apply(this, args);
+};
 
 export default TitanBot;
