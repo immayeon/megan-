@@ -541,7 +541,7 @@ function registerLineupSystem(discordClient) {
   discordClient.on('messageCreate', async (message) => {
     if (message.author.bot || !message.guild) return;
 
-     const lineupCommands = ['!startlineup', '!startlineup6', '!startbackup', '!postlineup', '!open', '!close'];
+     const lineupCommands = ['!startlineup', '!startlineup6', '!startbackup', '!postlineup','!postbackup', '!open', '!close'];
 
     if (!lineupCommands.includes(message.content)) return;
 
