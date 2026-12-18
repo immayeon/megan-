@@ -611,12 +611,12 @@ function registerLineupSystem(discordClient) {
     if (message.content === '!postlineup') {
       await sendFinalLineup(message.channel, data);
     }
-  });
     // Paste these 5 lines right below !postlineup:
     if (message.content === '!postbackup') {
       const backupMentions = data.backups.length > 0 ? data.backups.map(id => `<@${id}>`).join('\n') : '*unclaimed*';
       await message.channel.send(`<@${data.hostId}>\n**BACKUP**\n${backupMentions}`);
     }
+    });
   discordClient.on('messageReactionAdd', async (reaction, user) => {
     if (user.bot) return;
     const channel = reaction.message.channel;
