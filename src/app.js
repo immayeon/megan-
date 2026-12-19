@@ -437,8 +437,8 @@ const {
 
 // 1. Paste your Host Role ID and Trial Host Role ID inside the quotes below
 const HOST_ROLE_IDS = [
-  '<@&1582888858671128698>',
-  '<@&1582901774489227458>'
+  '1582888858671128698',
+  '1582901774489227458'
 ];
 
 const activeHostings = new Map();
